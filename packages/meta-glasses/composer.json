@@ -1,0 +1,54 @@
+{
+    "name": "franciscodlxdev/nativephp-meta-glasses",
+    "description": "Ray-Ban Meta glasses for NativePHP Mobile: the Meta Wearables Device Access Toolkit (iOS + Android) behind one Laravel API — register with Meta AI, camera permission, photos, audio route and simulated glasses.",
+    "type": "nativephp-plugin",
+    "license": "MIT",
+    "keywords": ["nativephp", "nativephp-plugin", "laravel", "meta", "ray-ban", "smart-glasses", "wearables", "mwdat"],
+    "homepage": "https://github.com/franciscodlx/nativephp-meta-glasses",
+    "authors": [
+        {
+            "name": "Francisco",
+            "homepage": "https://github.com/franciscodlx"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "nativephp/mobile": "^3.0|^4.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Franciscodlxdev\\MetaGlasses\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Franciscodlxdev\\MetaGlasses\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Franciscodlxdev\\MetaGlasses\\MetaGlassesServiceProvider"
+            ],
+            "aliases": {
+                "MetaGlasses": "Franciscodlxdev\\MetaGlasses\\Facades\\MetaGlasses"
+            }
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

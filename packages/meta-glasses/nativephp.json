@@ -1,0 +1,131 @@
+{
+    "namespace": "MetaGlasses",
+    "description": "Ray-Ban Meta glasses through the Meta Wearables Device Access Toolkit: register with Meta AI, camera permission, photos, audio route and simulated glasses",
+    "keywords": [
+        "meta",
+        "ray-ban",
+        "smart-glasses",
+        "wearables",
+        "mwdat",
+        "camera"
+    ],
+    "category": "device",
+    "license": "MIT",
+    "pricing": {
+        "type": "free"
+    },
+    "platforms": [
+        "android",
+        "ios"
+    ],
+    "bridge_functions": [
+        {
+            "name": "MetaGlasses.Call",
+            "ios": "MetaGlassesFunctions.Call",
+            "android": "dev.franciscodlx.nativephp.metaglasses.MetaGlassesFunctions.Call",
+            "description": "Starts a call to the glasses (configure, register, capturePhoto…) and answers at once; the outcome arrives as GlassesCallCompleted or GlassesCallFailed"
+        },
+        {
+            "name": "MetaGlasses.GetStatus",
+            "ios": "MetaGlassesFunctions.GetStatus",
+            "android": "dev.franciscodlx.nativephp.metaglasses.MetaGlassesFunctions.GetStatus",
+            "description": "The last status the glasses reported, without waiting"
+        }
+    ],
+    "events": [
+        "Franciscodlxdev\\MetaGlasses\\Events\\GlassesStatusChanged",
+        "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallCompleted",
+        "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallFailed"
+    ],
+    "android": {
+        "min_version": 31,
+        "permissions": [
+            "android.permission.BLUETOOTH",
+            "android.permission.BLUETOOTH_CONNECT",
+            "android.permission.INTERNET"
+        ],
+        "dependencies": {
+            "implementation": [
+                "com.meta.wearable:mwdat-core:1.1.1",
+                "com.meta.wearable:mwdat-camera:1.1.1",
+                "androidx.activity:activity-ktx:1.10.1",
+                "androidx.exifinterface:exifinterface:1.4.2",
+                "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
+            ],
+            "compileOnly": [
+                "com.meta.wearable:mwdat-mockdevice:1.1.1"
+            ],
+            "debugImplementation": [
+                "com.meta.wearable:mwdat-mockdevice:1.1.1"
+            ]
+        },
+        "meta_data": [
+            {
+                "name": "com.meta.wearable.mwdat.APPLICATION_ID",
+                "value": "${META_GLASSES_APP_ID}"
+            },
+            {
+                "name": "com.meta.wearable.mwdat.CLIENT_TOKEN",
+                "value": "${META_GLASSES_CLIENT_TOKEN}"
+            }
+        ]
+    },
+    "ios": {
+        "min_version": "17.2",
+        "info_plist": {
+            "MWDAT": {
+                "AppLinkURLScheme": "${NATIVEPHP_DEEPLINK_SCHEME}://",
+                "MetaAppID": "${META_GLASSES_APP_ID}",
+                "ClientToken": "${META_GLASSES_CLIENT_TOKEN}",
+                "TeamID": "$(DEVELOPMENT_TEAM)"
+            },
+            "NSBluetoothAlwaysUsageDescription": "Permite conectar con tus lentes Ray-Ban Meta.",
+            "NSBluetoothPeripheralUsageDescription": "Permite conectar con tus lentes Ray-Ban Meta.",
+            "NSLocalNetworkUsageDescription": "Permite que tu teléfono encuentre tus lentes por Wi-Fi y reciba su cámara.",
+            "NSBonjourServices": [
+                "_bonjour._tcp"
+            ]
+        },
+        "background_modes": [
+            "bluetooth-central",
+            "bluetooth-peripheral"
+        ],
+        "entitlements": {
+            "com.apple.developer.networking.HotspotConfiguration": true,
+            "com.apple.developer.networking.wifi-info": true
+        },
+        "dependencies": {
+            "swift_packages": [
+                {
+                    "url": "https://github.com/meta/meta-wearables-dat-ios.git",
+                    "version": "1.1.0",
+                    "products": [
+                        "MWDATCore",
+                        "MWDATCamera",
+                        "MWDATMockDevice"
+                    ]
+                }
+            ]
+        }
+    },
+    "assets": {
+        "android": {
+            "android/assets/mock-glasses.jpg": "assets/nativephp-meta-glasses/mock-glasses.jpg",
+            "android/assets/mock-glasses.mp4": "assets/nativephp-meta-glasses/mock-glasses.mp4"
+        }
+    },
+    "secrets": {
+        "META_GLASSES_APP_ID": {
+            "description": "MetaAppID from the Wearables Developer Center; 0 in Developer Mode",
+            "required": true
+        },
+        "META_GLASSES_CLIENT_TOKEN": {
+            "description": "ClientToken from the Wearables Developer Center; 0 in Developer Mode",
+            "required": true
+        }
+    },
+    "service_provider": "Franciscodlxdev\\MetaGlasses\\MetaGlassesServiceProvider",
+    "hooks": {
+        "post_compile": "meta-glasses:post-compile"
+    }
+}
