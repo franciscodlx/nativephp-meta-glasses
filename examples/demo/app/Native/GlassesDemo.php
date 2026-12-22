@@ -113,7 +113,8 @@ class GlassesDemo extends NativeComponent
     #[On(GlassesStatusChanged::class)]
     public function statusChanged(array $status): void
     {
-        $this->status = $status;
+        // The event carries the raw native status: GlassesStatus adds `ready`.
+        $this->status = (new GlassesStatusChanged($status))->status()->toArray();
     }
 
     #[On(GlassesCallCompleted::class)]

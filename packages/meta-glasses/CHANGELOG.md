@@ -9,3 +9,4 @@
 - Hook `meta-glasses:post-compile`: en Android sube Kotlin a 2.2.20 (el SDK de Meta lo necesita); en iOS fija el SDK exactamente en 1.1.0, porque NativePHP declara los paquetes Swift como «hasta la siguiente mayor» y DAT 1.2.0 hacía que los lentes rechazaran la sesión (`UPDATE_REQUIRED`).
 - iOS: cuando los lentes cierran la sesión, el error trae el motivo que anuncia el SDK.
 - Lentes simulados en builds debug y logs de diagnóstico.
+- Documentación: instalación, la vuelta de Meta AI, API con eventos, errores, lentes simulados y lo aprendido con lentes reales (una app a la vez, Wi-Fi de los lentes, versión del bundle en release, SDK fijo).
