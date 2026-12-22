@@ -34,6 +34,13 @@
         <native:button class="w-full" label="Tomar foto" :disabled="$busy !== '' || ! $supported" @tap="takePhoto" />
         <native:button class="w-full" label="Medir 5 fotos" :disabled="$busy !== '' || ! $supported" @tap="benchmark" />
         <native:button class="w-full" label="Ruta de audio" :disabled="$busy !== '' || ! $supported" @tap="audio" />
+        <native:button class="w-full" label="{{ $previewing ? 'Detener vista en vivo' : 'Vista en vivo' }}" :disabled="$busy !== '' || ! $supported" @tap="togglePreview" />
+        @if ($previewing && $frame)
+            <native:image src="{{ $frame['uri'] }}" class="w-full h-64" fit="contain" />
+            <native:text class="text-xs text-zinc-500">
+                {{ $frame['width'] }}×{{ $frame['height'] }} · {{ intdiv($frame['bytes'], 1024) }} KB · {{ number_format(count($frameTimes) / 2, 1) }} fps · #{{ $frame['seq'] }}
+            </native:text>
+        @endif
 
         <native:text class="text-sm font-bold text-zinc-500 mt-2">3 · Cerrar</native:text>
         <native:button class="w-full" label="Cerrar cámara" :disabled="$busy !== '' || ! $supported" @tap="stopCamera" />

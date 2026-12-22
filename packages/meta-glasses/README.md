@@ -94,7 +94,8 @@ Todo por el facade `MetaGlasses`. Los métodos de la tabla regresan el **id** de
 | `requestCameraPermission()` | Resultado: `['status' => 'granted' \| 'denied']`. |
 | `capturePhoto(maxSide: 1024, jpegQuality: 0.7, includeBase64: false, retries: 1, quality: 'medium', frameRate: 15, timeoutMs: 20000)` | JPEG de lo que ve la persona. Abre sesión y cámara si hace falta. |
 | `connect(timeoutMs: 20000)` / `startCamera(quality, frameRate, timeoutMs)` | Abrir antes de tiempo (la primera foto tarda menos). Opcional. |
-| `stopCamera()` / `disconnect()` | Cerrar la cámara (ahorra batería y calor en los lentes) / la sesión. |
+| `startPreview(...)` / `stopPreview()` | Vista en vivo: JPEG pequeños del stream como eventos `GlassesFrameReceived` (ver abajo). |
+| `stopCamera()` / `disconnect()` | Cerrar la cámara (ahorra batería y calor en los lentes) / la sesión. También detienen la vista en vivo. |
 | `audioRoute()` | Resultado: `output`, `outputName`, `input`, `inputName`, `bluetooth`. |
 | `enableMock(?string $imageUri = null)` / `disableMock()` | Lentes simulados, solo en builds debug. |
 
@@ -160,6 +161,25 @@ public function glasses(array $status): void
 `GlassesPhoto` (de `->photo()`): `uri` (`file://…`), `path`, `width`, `height`, `bytes`, `originalWidth`, `originalHeight`, `latencyMs`, `timestamp`, `attempts` y `base64` si lo pediste.
 
 `GlassesStatus`: `configured`, `registration`, `devices`, `activeDevice`, `session`, `camera`, `cameraPermission`, `updateRequired`, `detail` (qué falta, en una frase para la persona), `mock` y `ready` (registrada, con permiso, lentes listos y nada que actualizar).
+
+### Vista en vivo
+
+```php
+MetaGlasses::startPreview(fps: 4);
+
+#[On(GlassesFrameReceived::class)]
+public function frame(array $frame): void
+{
+    $this->frame = (array) (new GlassesFrameReceived($frame))->frame(); // uri, path, width, height, seq…
+}
+// <native:image src="{{ $frame['uri'] }}" fit="contain" />
+```
+
+En NativePHP cada frame es un evento que pasa por PHP y vuelve a pintar la pantalla: 3–5 fps es un buen punto (la demo pide 4 y llegan 4, en iPhone con lentes reales y en el emulador).
+
+Los frames se descartan, nunca se encolan: si tu app no alcanza a pintarlos, recibes menos, no con retraso. Puedes tomar fotos sin detenerla, y si la cámara se reabre (por ejemplo, tras reconectar) sigue sola. Cada frame trae `uri` (archivo temporal; se conservan los últimos 30), `width`, `height`, `bytes`, `seq` y `timestamp` (y `base64` si lo pediste). Con lentes reales en un iPhone 17 Pro, 8 fps pedidos llegan como 6.5–7 fps de 270×480 y ~15–17 KB. Es una vista previa en JPEG, no video: para grabar o mostrar video a 30 fps hace falta decodificar el stream nativo.
+
+Opciones: `fps` (1–15, por defecto 5), `maxSide` (480), `jpegQuality` (0.5), `includeBase64` (false), y las del stream de `capturePhoto` (`quality`, `frameRate`, `timeout`).
 
 ### Errores
 

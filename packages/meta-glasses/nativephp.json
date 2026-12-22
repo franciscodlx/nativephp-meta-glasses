@@ -35,7 +35,8 @@
     "events": [
         "Franciscodlxdev\\MetaGlasses\\Events\\GlassesStatusChanged",
         "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallCompleted",
-        "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallFailed"
+        "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallFailed",
+        "Franciscodlxdev\\MetaGlasses\\Events\\GlassesFrameReceived"
     ],
     "android": {
         "min_version": 31,

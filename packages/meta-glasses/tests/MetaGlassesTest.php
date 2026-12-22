@@ -184,4 +184,34 @@ class MetaGlassesTest extends TestCase
         $this->assertNull(MetaGlasses::handleCallback('/profile?tab=1'));
         $this->assertSame([], $this->bridge->calls);
     }
+
+    public function test_start_preview_sends_defaults_and_options(): void
+    {
+        MetaGlasses::startPreview();
+
+        $this->assertSame('startPreview', $this->lastCall()['method']);
+        $this->assertSame([
+            'quality' => 'medium',
+            'frameRate' => 15,
+            'timeoutMs' => 20_000,
+            'fps' => 5.0,
+            'maxSide' => 480,
+            'jpegQuality' => 0.5,
+            'includeBase64' => false,
+        ], $this->lastCall()['args']);
+
+        MetaGlasses::startPreview(fps: 8, maxSide: 320, includeBase64: true);
+        $this->assertSame(8.0, $this->lastCall()['args']['fps']);
+        $this->assertSame(320, $this->lastCall()['args']['maxSide']);
+        $this->assertTrue($this->lastCall()['args']['includeBase64']);
+
+        MetaGlasses::stopPreview();
+        $this->assertSame('stopPreview', $this->lastCall()['method']);
+    }
+
+    public function test_start_preview_rejects_out_of_range_options(): void
+    {
+        $this->expectException(\Franciscodlxdev\MetaGlasses\MetaGlassesException::class);
+        MetaGlasses::startPreview(fps: 30);
+    }
 }

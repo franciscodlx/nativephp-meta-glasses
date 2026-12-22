@@ -120,6 +120,45 @@ class MetaGlasses
         ]);
     }
 
+    /**
+     * Live preview: opens session and camera when needed and sends $fps small JPEG frames per
+     * second as GlassesFrameReceived events until stopPreview(), stopCamera() or disconnect().
+     * Frames are dropped, never queued. Photos can be taken while it runs.
+     */
+    public function startPreview(
+        float $fps = 5,
+        int $maxSide = 480,
+        float $jpegQuality = 0.5,
+        bool $includeBase64 = false,
+        string $quality = 'medium',
+        int $frameRate = 15,
+        int $timeoutMs = 20_000,
+    ): string {
+        if (! ($fps >= 1 && $fps <= 15)) {
+            throw new MetaGlassesException('CAMERA_FAILED', 'fps must be between 1 and 15.');
+        }
+        if ($maxSide < 64) {
+            throw new MetaGlassesException('CAMERA_FAILED', 'maxSide must be at least 64 px.');
+        }
+        if (! ($jpegQuality > 0 && $jpegQuality <= 1)) {
+            throw new MetaGlassesException('CAMERA_FAILED', 'jpegQuality must be in (0, 1].');
+        }
+
+        return $this->start('startPreview', [
+            ...$this->cameraArgs($quality, $frameRate, $timeoutMs),
+            'fps' => $fps,
+            'maxSide' => $maxSide,
+            'jpegQuality' => $jpegQuality,
+            'includeBase64' => $includeBase64,
+        ]);
+    }
+
+    /** Stops the frames; the camera stays open (stopCamera() closes it). */
+    public function stopPreview(): string
+    {
+        return $this->start('stopPreview');
+    }
+
     /** Closes the camera (saves battery and heat on the glasses). The session stays. */
     public function stopCamera(): string
     {

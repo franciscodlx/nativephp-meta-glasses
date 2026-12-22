@@ -1,5 +1,10 @@
 # franciscodlxdev/nativephp-meta-glasses
 
+## Sin publicar
+
+- Vista en vivo: `MetaGlasses::startPreview()` / `stopPreview()` y el evento `GlassesFrameReceived` (con `GlassesFrame`). Probada con lentes reales en iPhone y en el emulador de Android (4 fps pedidos, 4 recibidos).
+- Android: los argumentos de cada llamada se perdían desde la 0.1.0 (NativePHP entrega el objeto anidado como `JSONObject`, no como `Map`) y corrían los valores por defecto: `fps`, `maxSide`, la calidad, los tiempos límite y la imagen del mock. Corregido.
+
 ## 0.1.0
 
 - Primera versión: lentes Ray-Ban Meta en NativePHP Mobile sobre Meta Wearables Device Access Toolkit (iOS 1.1.0 por Swift Package Manager, Android 1.1.1), con los mismos códigos de error que rn-meta-glasses, flutter_meta_glasses, capacitor-meta-glasses y nativescript-meta-glasses.

@@ -5,6 +5,7 @@ namespace App\Native;
 use Franciscodlxdev\MetaGlasses\Concerns\ForwardsMetaAiCallback;
 use Franciscodlxdev\MetaGlasses\Events\GlassesCallCompleted;
 use Franciscodlxdev\MetaGlasses\Events\GlassesCallFailed;
+use Franciscodlxdev\MetaGlasses\Events\GlassesFrameReceived;
 use Franciscodlxdev\MetaGlasses\Events\GlassesStatusChanged;
 use Franciscodlxdev\MetaGlasses\Facades\MetaGlasses;
 use Franciscodlxdev\MetaGlasses\MetaGlassesException;
@@ -34,6 +35,14 @@ class GlassesDemo extends NativeComponent
 
     public ?array $photo = null;
 
+    /** Live preview: whether it runs, the last frame and when the last frames arrived. */
+    public bool $previewing = false;
+
+    public ?array $frame = null;
+
+    /** @var list<int> */
+    public array $frameTimes = [];
+
     /** @var list<array{text: string, ok: bool}> */
     public array $log = [];
 
@@ -44,6 +53,8 @@ class GlassesDemo extends NativeComponent
         'requestCameraPermission' => 'Permiso',
         'capturePhoto' => 'Tomar foto',
         'getAudioRoute' => 'Ruta de audio',
+        'startPreview' => 'Vista en vivo',
+        'stopPreview' => 'Vista en vivo',
         'stopCamera' => 'Cerrar cámara',
         'disconnect' => 'Desconectar',
         'enableMock' => 'Lentes simulados',
@@ -86,6 +97,21 @@ class GlassesDemo extends NativeComponent
     public function audio(): void
     {
         $this->start('getAudioRoute', fn () => MetaGlasses::audioRoute());
+    }
+
+    public function togglePreview(): void
+    {
+        $this->previewing
+            ? $this->start('stopPreview', fn () => MetaGlasses::stopPreview())
+            : $this->start('startPreview', fn () => MetaGlasses::startPreview(fps: 4));
+    }
+
+    #[On(GlassesFrameReceived::class)]
+    public function frameReceived(array $frame): void
+    {
+        $now = (int) (microtime(true) * 1000);
+        $this->frameTimes = array_values(array_filter([...$this->frameTimes, $now], fn (int $t) => $now - $t < 2000));
+        $this->frame = (array) (new GlassesFrameReceived($frame))->frame();
     }
 
     public function stopCamera(): void
@@ -138,8 +164,17 @@ class GlassesDemo extends NativeComponent
             return;
         }
 
+        // stopCamera and disconnect end the preview natively too.
+        $this->previewing = match ($method) {
+            'startPreview' => true,
+            'stopPreview', 'stopCamera', 'disconnect' => false,
+            default => $this->previewing,
+        };
+
         $label = self::LABELS[$method] ?? $method;
         $this->finish(match ($method) {
+            'startPreview' => "{$label}: 4 fps pedidos",
+            'stopPreview' => "{$label}: detenida",
             'capturePhoto' => $this->describePhoto($event),
             'requestCameraPermission' => "{$label}: ".($result['status'] ?? '?'),
             'getAudioRoute' => "{$label}: ".($result['output'] ?? '').' ('.(($result['outputName'] ?? '') ?: '—').') · bluetooth: '.(($result['bluetooth'] ?? false) ? 'true' : 'false'),

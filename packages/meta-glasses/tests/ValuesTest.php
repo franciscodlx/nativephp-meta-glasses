@@ -90,4 +90,21 @@ class ValuesTest extends TestCase
         $this->assertNull($bridge->status());
         $this->assertSame('NOT_SUPPORTED', $bridge->call('id', 'configure', [])['code']);
     }
+
+    public function test_a_frame_event_reads_as_a_glasses_frame(): void
+    {
+        $frame = (new \Franciscodlxdev\MetaGlasses\Events\GlassesFrameReceived([
+            'uri' => 'file:///data/cache/meta-glasses-preview-7.jpg',
+            'base64' => '',
+            'width' => 480,
+            'height' => 360,
+            'bytes' => 6000,
+            'seq' => 7,
+            'timestamp' => 1765800000000,
+        ]))->frame();
+
+        $this->assertSame('/data/cache/meta-glasses-preview-7.jpg', $frame->path);
+        $this->assertSame(7, $frame->seq);
+        $this->assertNull($frame->base64);
+    }
 }

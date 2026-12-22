@@ -40,9 +40,15 @@ object MetaGlassesFunctions {
       if (id.isNullOrEmpty() || method.isNullOrEmpty()) {
         return BridgeResponse.error("UNKNOWN", "MetaGlasses.Call needs an id and a method")
       }
-      @Suppress("UNCHECKED_CAST")
-      val args = (parameters["args"] as? Map<String, Any?>) ?: emptyMap()
-      MetaGlassesHub.run(activity, id, method, JSONObject(args))
+      // NativePHP parses the parameters with org.json: a nested object arrives as a JSONObject, not
+      // a Map. Reading it as a Map dropped every argument (fps, maxSide, timeouts, the mock image)
+      // and the defaults ran instead (found on the emulator: 4 fps asked, 5 sent).
+      val args = when (val raw = parameters["args"]) {
+        is JSONObject -> raw
+        is Map<*, *> -> JSONObject(raw)
+        else -> JSONObject()
+      }
+      MetaGlassesHub.run(activity, id, method, args)
       return BridgeResponse.success(mapOf("started" to true))
     }
   }
@@ -61,6 +67,7 @@ object MetaGlassesHub : ActivityHost {
   private const val STATUS_EVENT = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesStatusChanged"
   private const val COMPLETED_EVENT = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallCompleted"
   private const val FAILED_EVENT = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallFailed"
+  private const val FRAME_EVENT = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesFrameReceived"
 
   // Last-resort deadlines, the same as the TypeScript and Dart layers of the family.
   private const val CONFIGURE_MS = 120_000L
@@ -99,6 +106,7 @@ object MetaGlassesHub : ActivityHost {
         lastStatus = status
         send(activity, STATUS_EVENT, JSONObject().put("status", JSONObject(status)))
       },
+      onFrame = { frame -> send(activity, FRAME_EVENT, JSONObject().put("frame", JSONObject(frame))) },
     ).also { controller = it }
   }
 
@@ -149,6 +157,13 @@ object MetaGlassesHub : ActivityHost {
         null
       }
       "capturePhoto" -> capture(glasses, args, timeout)
+      "startPreview" -> {
+        val quality = (args.optDouble("jpegQuality", 0.5) * 100).toInt().coerceIn(1, 100)
+        val config = PreviewConfig(args.optDouble("fps", 5.0), args.optInt("maxSide", 480), quality, args.optBoolean("includeBase64", false))
+        deadline(2 * timeout + OVERHEAD_MS, method) { glasses.startPreview(config, timeout) }
+        null
+      }
+      "stopPreview" -> { glasses.stopPreview(); null }
       "stopCamera" -> { glasses.stopCamera(); null }
       "disconnect" -> { deadline(QUICK_MS, method) { glasses.disconnect() }; null }
       "getAudioRoute" -> glasses.audioRoute()

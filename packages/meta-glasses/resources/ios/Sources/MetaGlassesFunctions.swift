@@ -36,6 +36,7 @@ final class MetaGlassesHub {
     static let statusEvent = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesStatusChanged"
     static let completedEvent = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallCompleted"
     static let failedEvent = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesCallFailed"
+    static let frameEvent = "Franciscodlxdev\\MetaGlasses\\Events\\GlassesFrameReceived"
 
     private let lock = NSLock()
     private var status: [String: Any]?
@@ -46,10 +47,12 @@ final class MetaGlassesHub {
         return status
     }
 
-    private lazy var controller = GlassesController { [weak self] status in
-        self?.remember(status)
-        Self.send(Self.statusEvent, ["status": status])
-    }
+    private lazy var controller = GlassesController(
+        emit: { [weak self] status in
+            self?.remember(status)
+            Self.send(Self.statusEvent, ["status": status])
+        },
+        onFrame: { frame in Self.send(Self.frameEvent, ["frame": frame]) })
 
     private func remember(_ value: [String: Any]) {
         lock.lock()
@@ -116,6 +119,17 @@ final class MetaGlassesHub {
             return nil
         case "capturePhoto":
             return try await capture(args, timeout, controller)
+        case "startPreview":
+            let config = PreviewConfig(
+                fps: (args["fps"] as? NSNumber)?.doubleValue ?? 5,
+                maxSide: CGFloat((args["maxSide"] as? NSNumber)?.doubleValue ?? 480),
+                jpegQuality: CGFloat((args["jpegQuality"] as? NSNumber)?.doubleValue ?? 0.5),
+                includeBase64: args["includeBase64"] as? Bool ?? false)
+            try await deadline(2 * timeout + Deadline.overhead, method) { try await controller.startPreview(config, timeout: timeout) }
+            return nil
+        case "stopPreview":
+            controller.stopPreview()
+            return nil
         case "stopCamera":
             controller.stopCamera()
             return nil
